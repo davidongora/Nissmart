@@ -1,0 +1,22 @@
+sequenceDiagram
+    title Withdrawal Flow — Payout / external settlement lifecycle
+    autonumber
+    participant U as User Client
+    participant API as API Gateway
+    participant SVC as Withdrawal Service
+    participant LED as Ledger Engine
+    participant EXT as External Settlement Mock
+    participant TX as Transaction Log
+    U->>API: POST /withdrawals (idempotency-key)
+    API->>SVC: Validate balance + AML
+    SVC->>LED: holdFunds(user, amount)
+    LED->>LED: Reserve balance, write pending tx
+    SVC->>EXT: Send payout request
+    EXT-->>SVC: Success callback
+    SVC->>LED: finalizeWithdrawal(txId)
+    LED->>TX: Mark transaction settled
+    LED-->>SVC: Status=Complete
+    SVC-->>API: 200 OK + status
+    API-->>U: Withdrawal receipt
+    note over SVC,LED: Idempotent finalize guards retries
+

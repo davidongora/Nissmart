@@ -1,0 +1,23 @@
+sequenceDiagram
+  title Transfer Flow — Atomic debit/credit between wallets
+  autonumber
+  participant A as User A (Client)
+  participant API as API Gateway
+  participant SVC as Accounts Service
+  participant LED as Ledger Engine
+  participant TX as Transaction Log
+  participant B as User B (Client)
+
+  A->>API: POST /transfer (idempotency-key, to_user, amount)
+  API->>SVC: Validate request (existence, amount>0)
+  SVC->>LED: begin transaction
+  SVC->>LED: SELECT wallet A FOR UPDATE
+  LED->>LED: ensure A has sufficient balance
+  LED->>LED: create debit transaction for A
+  LED->>LED: create credit transaction for B
+  LED->>LED: update wallets (debit A, credit B)
+  LED-->>SVC: commit
+  SVC-->>API: 200 OK + transfer id
+  API-->>A: response
+  TX-->>B: notification / event stream (dashboard)
+  note over LED,TX: debit and credit are recorded atomically in single DB transaction

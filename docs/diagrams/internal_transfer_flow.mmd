@@ -1,0 +1,20 @@
+sequenceDiagram
+    autonumber
+    participant UA as User A
+    participant API as API Gateway
+    participant VAL as Transfer Validator
+    participant LED as Ledger Engine
+    participant UB as User B
+    participant HIST as History Feed
+    UA->>API: POST /transfers (idempotency-key)
+    API->>VAL: Check KYC, limits, balance
+    VAL->>LED: lockAccounts(A,B)
+    LED->>LED: Verify available balance (A)
+    LED->>LED: Apply debit A / credit B atomically
+    LED->>HIST: Emit transfer event
+    LED-->>VAL: Transfer committed
+    VAL-->>API: 200 OK + receipt
+    API-->>UA: Response streamed
+    HIST-->>UB: Push notification + history update
+    note over LED: Idempotent latch prevents double-spend
+

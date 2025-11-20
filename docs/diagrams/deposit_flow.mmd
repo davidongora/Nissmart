@@ -1,0 +1,21 @@
+sequenceDiagram
+    title Deposit Flow — User deposit lifecycle
+    autonumber
+    participant U as User Client
+    participant API as API Gateway
+    participant SVC as Accounts Service
+    participant LED as Ledger Engine
+    participant TX as Transaction Log
+    participant DASH as Dashboard Service
+    U->>API: POST /deposits (idempotency-key)
+    API->>SVC: Validate user & limits
+    SVC->>LED: enqueueDeposit(idempotency-key)
+    LED->>LED: Latch request, ensure single execution
+    LED->>TX: Create pending transaction row
+    LED->>LED: Apply balance delta
+    LED-->>SVC: Deposit committed
+    SVC-->>API: 201 Created + txId
+    API-->>U: Deposit confirmation
+    TX-->>DASH: Stream event for dashboard refresh
+    note over LED,TX: Ledger update and tx record happen atomically
+

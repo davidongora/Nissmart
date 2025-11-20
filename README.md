@@ -20,18 +20,17 @@ python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-2. Configure environment variables (see next section), then apply migrations or import the provided SQL seed:
+2. Configure environment variables (see next section), import the provided SQL seed:
+
+Create the database
+```powershell
+mysql -u root -p  < ..\..\database\nissmart.sql
+```
 
 If you want to import the provided SQL seed into MySQL:
 
 ```powershell
 mysql -u root -p your_database_name < ..\..\database\nissmart.sql
-```
-
-Or run Django migrations (project uses raw SQL endpoints but migrations may exist):
-
-```powershell
-python manage.py migrate
 ```
 
 3. Start the Django dev server:
@@ -46,7 +45,7 @@ How to run the frontend
 ```powershell
 cd Frontend\nissmart
 npm install
-npm run start
+ng serve
 ```
 
 2. Open `http://localhost:4200` in your browser (or the address shown by the dev server).
@@ -68,9 +67,3 @@ Setup notes
 Troubleshooting
 - If `ng serve` fails, run `ng cache clean` and retry `npm install` then `npm run start`.
 - If backend POST endpoints return 500, check Django server logs (stack traces) and ensure the correct `SECRET_KEY` and DB connection are set.
-
-Further work and notes
-- This is a prototype: do not use the provided credentials or settings in production. Idempotency and transaction handling are implemented at the DB level for the prototype.
-- For SSR or production deployment, ensure Angular Universal build steps and server bundling are configured.
-
-If you want, I can add a `run-dev.ps1` script to start both frontend and backend together.
